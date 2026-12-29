@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>閱讀 94</title>
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="閱讀 94"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#7a1f2b"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<style id="shs">
+:root{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#7a1f2b;color:#fff;font:17px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom))}
+form{width:100%;max-width:420px}h1{font-size:32px;line-height:1.15;margin:0 0 8px}p{margin:0}
+label{display:block;font-weight:700;margin:24px 0 6px}
+input[type=password],input[type=text].k{width:100%;min-height:56px;border:0;border-radius:14px;padding:12px 14px;font:18px ui-monospace,Menlo,monospace;background:#fff;color:#111}
+.c{display:flex;align-items:center;gap:10px;font-weight:400;min-height:44px;margin:8px 0}.c input{width:22px;height:22px;accent-color:#f6a928}
+button{width:100%;min-height:56px;border:0;border-radius:14px;background:#f6a928;color:#1d1606;font:inherit;font-size:18px;font-weight:700;margin-top:8px}button:disabled{opacity:.6}
+#m{min-height:1.6em;margin-top:14px;font-weight:700}:focus-visible{outline:3px solid #fff;outline-offset:3px}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<form id="f" hidden autocomplete="on">
+<h1>請輸入密碼</h1><p>內容已加密，解鎖後才會在這台裝置上顯示。</p>
+<input type="text" name="username" autocomplete="username" value="reader-94" hidden>
+<label for="k">密碼</label><input id="k" type="password" name="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+<label class="c"><input id="s" type="checkbox">顯示密碼</label>
+<label class="c"><input id="r" type="checkbox" checked>在這台裝置記住，下次直接開啟</label>
+<button id="b">解鎖</button><p id="m" role="alert"></p>
+</form>
+<script>
+{
+// 內容金鑰是隨機的 AES-256；密碼經 PBKDF2 後只用來解開這把金鑰
+const W={"n": 600000, "s": "2GboT3VIouKnkC1uPPfvrg==", "i": "wbkXfLUkQLHMbWgS", "c": "2zjSys/4SrkY333lPp/131qsxWFth0TquBDOFxu8FllSLvdZ6iX2XI2bea8XmNtZ"},APP='cfbc6b6a5dcd8d8a6639140e',$=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),S=window.crypto&&crypto.subtle,te=new TextEncoder;
+const db=f=>new Promise((ok,no)=>{const q=indexedDB.open('rk',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>no(q.error);q.onsuccess=()=>{const d=q.result,t=d.transaction('k','readwrite'),r=f(t.objectStore('k'));t.oncomplete=()=>{d.close();ok(r.result)};t.onerror=()=>{d.close();no(t.error)}}});
+const open=async(key,name)=>{const r=await fetch('d/'+name+'.bin');if(!r.ok)throw Error('net');const b=await r.arrayBuffer();return S.decrypt({name:'AES-GCM',iv:new Uint8Array(b,0,12),additionalData:te.encode(name)},key,new Uint8Array(b,12))};
+const run=async key=>{const h=new TextDecoder().decode(await open(key,APP));
+ window.__rd={open:n=>open(key,n),forget:()=>db(s=>s.delete('key')).catch(()=>{}).then(()=>location.reload())};
+ const d=new DOMParser().parseFromString(h,'text/html');$('shs').remove();document.title=d.title;
+ const go=(e,to)=>{if(e.tagName==='SCRIPT'){const s=document.createElement('script');for(const a of e.attributes)s.setAttribute(a.name,a.value);s.textContent=e.textContent;to.append(s)}else to.append(document.adoptNode(e))};
+ document.body.replaceChildren();[...d.head.querySelectorAll('style,script')].forEach(e=>go(e,document.head));[...d.body.childNodes].forEach(e=>go(e,document.body))};
+const form=t=>{$('f').hidden=false;$('m').textContent=t||''};
+const start=async()=>{if(!S||!window.indexedDB)return form('這個瀏覽器不支援解密，請改用新版 Safari 或 Chrome。');
+ let key=null;try{key=await db(s=>s.get('key'))}catch(e){}
+ if(!key)return form();
+ try{await run(key)}catch(e){form(e.name==='OperationError'?'密碼已更換，請重新輸入。':'讀取失敗，請確認網路後重新開啟。')}};
+$('s').onchange=e=>{$('k').type=e.target.checked?'text':'password';$('k').className='k'};
+$('f').onsubmit=async e=>{e.preventDefault();const b=$('b'),m=$('m');b.disabled=true;m.textContent='解鎖中…';
+ try{const p=$('k').value.toLowerCase().replace(/[^a-z0-9]/g,''),base=await S.importKey('raw',te.encode(p),'PBKDF2',false,['deriveKey']),kek=await S.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(W.s),iterations:W.n},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  let raw;try{raw=await S.decrypt({name:'AES-GCM',iv:un(W.i)},kek,un(W.c))}catch(x){m.textContent='密碼不對，請再試一次。';b.disabled=false;$('k').select();return}
+  const key=await S.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  if($('r').checked)try{await db(s=>s.put(key,'key'))}catch(x){}
+  await run(key)}catch(x){if($('m'))$('m').textContent='讀取失敗，請確認網路後再試一次。';b.disabled=false}};
+start();
+}
+if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
